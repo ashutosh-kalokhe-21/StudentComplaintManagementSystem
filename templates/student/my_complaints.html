@@ -1,0 +1,103 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Complaints{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-header">
+    <div>
+        <h1>My Complaints</h1>
+        <p>Track and manage all your submitted complaints.</p>
+    </div>
+
+    <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary">
+        Back to Dashboard
+    </a>
+</div>
+
+<div class="recent-complaints">
+
+    <div class="section-header">
+        <div>
+            <h2>Complaint History</h2>
+            <p>Check the latest status of your complaints.</p>
+        </div>
+
+        <a href="{{ url_for('submit_complaint') }}" class="btn btn-primary">
+            + New Complaint
+        </a>
+    </div>
+
+    {% if complaints %}
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Complaint ID</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for complaint in complaints %}
+                <tr>
+                    <td><strong>#{{ complaint.id }}</strong></td>
+
+                    <td>{{ complaint.title }}</td>
+
+                    <td>{{ complaint.category }}</td>
+
+                    <td>
+                        <span class="priority-badge priority-{{ complaint.priority|lower }}">
+                            {{ complaint.priority }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="status-badge
+                            {% if complaint.status == 'Pending' %}status-pending
+                            {% elif complaint.status == 'In Progress' %}status-progress
+                            {% elif complaint.status == 'Resolved' %}status-resolved
+                            {% elif complaint.status == 'Rejected' %}status-rejected
+                            {% endif %}">
+                            {{ complaint.status }}
+                        </span>
+                    </td>
+
+                    <td>{{ complaint.created_at }}</td>
+
+                    <td>
+                        <a href="{{ url_for('complaint_detail', complaint_id=complaint.id) }}"
+                           class="btn btn-secondary">
+                            View Details
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h3>No Complaints Found</h3>
+        <p>You have not submitted any complaints yet.</p>
+
+        <a href="{{ url_for('submit_complaint') }}" class="btn btn-primary">
+            Submit Your First Complaint
+        </a>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

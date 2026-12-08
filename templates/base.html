@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <title>{% block title %}Student Complaint Management System{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+{% if session.get('user_id') %}
+
+<div class="app-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+
+        <a href="{{ url_for('index') }}" class="sidebar-brand">
+            <span class="brand-icon">SC</span>
+            <span>
+                <strong>CampusCare</strong>
+                <small>Complaint Portal</small>
+            </span>
+        </a>
+
+        <div class="sidebar-section-label">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+
+            {% if session.get('role') == 'student' %}
+
+                <a href="{{ url_for('student_dashboard') }}"
+                   class="sidebar-link {% if request.endpoint == 'student_dashboard' %}active{% endif %}">
+                    <span class="nav-icon">▦</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="{{ url_for('submit_complaint') }}"
+                   class="sidebar-link {% if request.endpoint == 'submit_complaint' %}active{% endif %}">
+                    <span class="nav-icon">＋</span>
+                    <span>Submit Complaint</span>
+                </a>
+
+                <a href="{{ url_for('my_complaints') }}"
+                   class="sidebar-link {% if request.endpoint == 'my_complaints' %}active{% endif %}">
+                    <span class="nav-icon">▤</span>
+                    <span>My Complaints</span>
+                </a>
+
+            {% elif session.get('role') == 'admin' %}
+
+                <a href="{{ url_for('admin_dashboard') }}"
+                   class="sidebar-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+                    <span class="nav-icon">▦</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="{{ url_for('admin_complaints') }}"
+                   class="sidebar-link {% if request.endpoint in ['admin_complaints', 'admin_complaint_detail'] %}active{% endif %}">
+                    <span class="nav-icon">▤</span>
+                    <span>Manage Complaints</span>
+                </a>
+
+               
+
+                
+
+                <a href="{{ url_for('admin_reports') }}"
+                   class="sidebar-link {% if request.endpoint == 'admin_reports' %}active{% endif %}">
+                    <span class="nav-icon">▥</span>
+                    <span>Reports & Analytics</span>
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-help">
+                <div class="help-icon">✦</div>
+                <strong>Need assistance?</strong>
+                <p>Contact your college administration for support.</p>
+            </div>
+
+            <form action="{{ url_for('logout') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="sidebar-logout">
+                    <span>↪</span> Logout
+                </button>
+            </form>
+        </div>
+
+    </aside>
+
+    <!-- Main Application -->
+    <div class="main-area">
+
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="menu-toggle" id="menuToggle"
+                        aria-label="Toggle navigation">☰</button>
+
+                <div>
+                    <span class="topbar-label">STUDENT COMPLAINT MANAGEMENT</span>
+                    <h2>{% block page_heading %}Dashboard{% endblock %}</h2>
+                </div>
+            </div>
+
+            <div class="topbar-user">
+                <div class="user-avatar">
+                    {{ session.get('name', 'U')[0]|upper }}
+                </div>
+                <div class="user-details">
+                    <strong>{{ session.get('name') }}</strong>
+                    <span>{{ session.get('role', 'user')|capitalize }}</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="page-content">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">
+                            <span>{{ message }}</span>
+                            <button type="button" class="alert-close"
+                                    onclick="this.parentElement.remove()"
+                                    aria-label="Close">&times;</button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+           {{ self.content() }}
+
+        </main>
+
+        <footer class="app-footer">
+            © 2026 Student Complaint Management System
+            <span>Designed for better campus experiences.</span>
+        </footer>
+
+    </div>
+</div>
+
+{% else %}
+
+<!-- Public pages: Login, Register and Home -->
+<div class="public-layout">
+
+    <nav class="public-navbar">
+        <a href="{{ url_for('index') }}" class="public-brand">
+            <span class="brand-icon">SC</span>
+            <span>CampusCare</span>
+        </a>
+
+        <div class="public-nav-links">
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('register') }}" class="public-register">
+                Get Started
+            </a>
+        </div>
+    </nav>
+
+    <main class="public-content">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">
+                        <span>{{ message }}</span>
+                        <button type="button" class="alert-close"
+                                onclick="this.parentElement.remove()"
+                                aria-label="Close">&times;</button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+    <footer class="public-footer">
+        © 2026 Student Complaint Management System
+    </footer>
+
+</div>
+
+{% endif %}
+
+<script>
+    const menuToggle = document.getElementById("menuToggle");
+    const sidebar = document.getElementById("sidebar");
+
+    if (menuToggle && sidebar) {
+        menuToggle.addEventListener("click", function () {
+            sidebar.classList.toggle("sidebar-open");
+        });
+    }
+</script>
+
+</body>
+</html>

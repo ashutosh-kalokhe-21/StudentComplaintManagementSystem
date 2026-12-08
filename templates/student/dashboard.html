@@ -1,0 +1,120 @@
+
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Dashboard Welcome -->
+<div class="dashboard-header">
+    <div>
+        <h1>Student Dashboard</h1>
+        <p>Welcome back, {{ session.get('name') }}!</p>
+        <p>Track your complaints and stay updated on their progress.</p>
+    </div>
+
+    <a href="{{ url_for('index') }}" class="btn btn-primary">
+        Home
+    </a>
+</div>
+
+<!-- Statistics Cards -->
+<div class="stats-container">
+
+    <div class="stat-card">
+        <h3>Total Complaints</h3>
+        <h2>{{ stats.total or 0 }}</h2>
+        <p>Your submitted complaints</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Pending</h3>
+        <h2>{{ stats.pending or 0 }}</h2>
+        <p>Waiting for attention</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>In Progress</h3>
+        <h2>{{ stats.in_progress or 0 }}</h2>
+        <p>Currently being handled</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Resolved</h3>
+        <h2>{{ stats.resolved or 0 }}</h2>
+        <p>Successfully completed</p>
+    </div>
+
+</div>
+
+<!-- Quick Actions -->
+<div class="dashboard-actions">
+
+    <a href="{{ url_for('submit_complaint') }}"
+       class="btn btn-primary">
+        + Submit New Complaint
+    </a>
+
+    <a href="{{ url_for('my_complaints') }}"
+       class="btn btn-secondary">
+        View My Complaints
+    </a>
+
+</div>
+
+<!-- Recent Complaints -->
+<div class="recent-complaints">
+
+    <h2>Recent Complaints</h2>
+    <p>Here is the latest activity on your complaints.</p>
+
+    {% if recent_complaints %}
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for complaint in recent_complaints %}
+                <tr>
+                    <td>#{{ complaint.id }}</td>
+                    <td>{{ complaint.title }}</td>
+                    <td>{{ complaint.category }}</td>
+                    <td>{{ complaint.priority }}</td>
+
+                    <td>
+                        <span class="status-badge
+                            {% if complaint.status == 'Pending' %}status-pending
+                            {% elif complaint.status == 'In Progress' %}status-progress
+                            {% elif complaint.status == 'Resolved' %}status-resolved
+                            {% elif complaint.status == 'Rejected' %}status-rejected
+                            {% endif %}">
+                            {{ complaint.status }}
+                        </span>
+                    </td>
+
+                    <td>{{ complaint.created_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <p>You have not submitted any complaints yet.</p>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,125 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-header">
+    <div>
+        <h1>Admin Dashboard</h1>
+        <p>Welcome, {{ session.get('name') }}!</p>
+        <p>Monitor complaints and manage student activities.</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="stats-container">
+
+    <div class="stat-card">
+        <h3>Total Complaints</h3>
+        <h2>{{ stats.total or 0 }}</h2>
+        <p>All submitted complaints</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Pending</h3>
+        <h2>{{ stats.pending or 0 }}</h2>
+        <p>Awaiting attention</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>In Progress</h3>
+        <h2>{{ stats.in_progress or 0 }}</h2>
+        <p>Currently being handled</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Resolved</h3>
+        <h2>{{ stats.resolved or 0 }}</h2>
+        <p>Successfully completed</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Rejected</h3>
+        <h2>{{ stats.rejected or 0 }}</h2>
+        <p>Rejected complaints</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Total Students</h3>
+        <h2>{{ student_count.total_students or 0 }}</h2>
+        <p>Registered students</p>
+    </div>
+
+</div>
+
+<!-- Quick Actions -->
+<div class="dashboard-actions">
+    <a href="{{ url_for('admin_complaints') }}"
+       class="btn btn-primary">
+        Manage Complaints
+    </a>
+
+    <a href="{{ url_for('admin_reports') }}"
+       class="btn btn-secondary">
+        View Reports
+    </a>
+</div>
+
+<!-- Recent Complaints -->
+<div class="recent-complaints">
+
+    <h2>Recent Complaints</h2>
+    <p>Latest complaints submitted by students.</p>
+
+    {% if recent_complaints %}
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Student</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for complaint in recent_complaints %}
+                <tr>
+                    <td>#{{ complaint.id }}</td>
+                    <td>{{ complaint.student_name }}</td>
+                    <td>{{ complaint.title }}</td>
+                    <td>{{ complaint.category }}</td>
+                    <td>{{ complaint.priority }}</td>
+                    <td>
+                        <span class="status-badge
+    {% if complaint.status == 'Pending' %}status-pending
+    {% elif complaint.status == 'In Progress' %}status-progress
+    {% elif complaint.status == 'Resolved' %}status-resolved
+    {% elif complaint.status == 'Rejected' %}status-rejected
+    {% endif %}">
+    {{ complaint.status }}
+</span>
+                    </td>
+                    <td>{{ complaint.created_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <p>No complaints have been submitted yet.</p>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

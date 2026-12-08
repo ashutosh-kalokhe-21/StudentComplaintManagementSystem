@@ -1,0 +1,184 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Complaints{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-header">
+    <div>
+        <h1>Manage Complaints</h1>
+        <p>Monitor, search and manage all student complaints.</p>
+    </div>
+
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">
+        Back to Dashboard
+    </a>
+</div>
+
+<!-- Search and Filter -->
+
+<div class="form-container">
+
+    <div class="section-header">
+        <div>
+            <h2>Search & Filter</h2>
+            <p>Find complaints using student details or complaint status.</p>
+        </div>
+    </div>
+
+    <form method="GET" action="{{ url_for('admin_complaints') }}">
+
+        <div class="form-group">
+            <label for="search">Search Complaint or Student</label>
+
+            <input
+                type="text"
+                id="search"
+                name="search"
+                value="{{ search }}"
+                placeholder="Enter title, student name or email"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="status">Filter by Status</label>
+
+            <select id="status" name="status">
+
+                <option value="">All Statuses</option>
+
+                <option value="Pending"
+                    {% if selected_status == 'Pending' %}selected{% endif %}>
+                    Pending
+                </option>
+
+                <option value="In Progress"
+                    {% if selected_status == 'In Progress' %}selected{% endif %}>
+                    In Progress
+                </option>
+
+                <option value="Resolved"
+                    {% if selected_status == 'Resolved' %}selected{% endif %}>
+                    Resolved
+                </option>
+
+                <option value="Rejected"
+                    {% if selected_status == 'Rejected' %}selected{% endif %}>
+                    Rejected
+                </option>
+
+            </select>
+        </div>
+
+        <div class="form-actions">
+
+            <button type="submit" class="btn btn-primary">
+                Search / Filter
+            </button>
+
+            <a href="{{ url_for('admin_complaints') }}" class="btn btn-secondary">
+                Clear Filters
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+<!-- Complaints Table -->
+
+<div class="recent-complaints">
+
+    <div class="section-header">
+        <div>
+            <h2>All Complaints</h2>
+            <p>Review submitted complaints and their current status.</p>
+        </div>
+    </div>
+
+    {% if complaints %}
+
+    <div class="table-responsive">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Student</th>
+                    <th>Email</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for complaint in complaints %}
+
+                <tr>
+
+                    <td><strong>#{{ complaint.id }}</strong></td>
+
+                    <td>{{ complaint.student_name }}</td>
+
+                    <td>{{ complaint.student_email }}</td>
+
+                    <td>{{ complaint.title }}</td>
+
+                    <td>{{ complaint.category }}</td>
+
+                    <td>
+                        <span class="priority-badge priority-{{ complaint.priority|lower }}">
+                            {{ complaint.priority }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="status-badge
+                            {% if complaint.status == 'Pending' %}status-pending
+                            {% elif complaint.status == 'In Progress' %}status-progress
+                            {% elif complaint.status == 'Resolved' %}status-resolved
+                            {% elif complaint.status == 'Rejected' %}status-rejected
+                            {% endif %}">
+                            {{ complaint.status }}
+                        </span>
+                    </td>
+
+                    <td>{{ complaint.created_at }}</td>
+
+                    <td>
+                        <a href="{{ url_for('admin_complaint_detail', complaint_id=complaint.id) }}"
+                           class="btn btn-primary">
+                            Manage
+                        </a>
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h3>No Complaints Found</h3>
+        <p>There are no complaints matching your search or filter.</p>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,27 @@
+
+{% extends "base.html" %}
+
+{% block title %}Home - Student Complaint System{% endblock %}
+
+{% block content %}
+
+<div class="hero">
+    <h1>Student Complaint Management System</h1>
+
+    <p>
+        A simple platform for students to submit complaints,
+        track their status and receive updates.
+    </p>
+
+    <div class="hero-buttons">
+        <a href="{{ url_for('register') }}" class="button-link">
+            Student Registration
+        </a>
+
+        <a href="{{ url_for('login') }}" class="button-link secondary">
+            Login
+        </a>
+    </div>
+</div>
+
+{% endblock %}

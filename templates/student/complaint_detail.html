@@ -1,0 +1,138 @@
+
+{% extends "base.html" %}
+
+{% block title %}Complaint Details{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-header">
+    <div>
+        <h1>Complaint Details</h1>
+        <p>Track the progress of complaint #{{ complaint.id }}.</p>
+    </div>
+
+    <a href="{{ url_for('my_complaints') }}" class="btn btn-secondary">
+        Back to My Complaints
+    </a>
+</div>
+
+<div class="form-container">
+
+    <div class="section-header">
+        <div>
+            <h2>{{ complaint.title }}</h2>
+            <p>Complaint ID: #{{ complaint.id }}</p>
+        </div>
+
+        <span class="status-badge
+            {% if complaint.status == 'Pending' %}status-pending
+            {% elif complaint.status == 'In Progress' %}status-progress
+            {% elif complaint.status == 'Resolved' %}status-resolved
+            {% elif complaint.status == 'Rejected' %}status-rejected
+            {% endif %}">
+            {{ complaint.status }}
+        </span>
+    </div>
+
+    <hr>
+
+    <div class="details-grid">
+
+        <div class="detail-item">
+            <label>Category</label>
+            <p>{{ complaint.category }}</p>
+        </div>
+
+        <div class="detail-item">
+            <label>Priority</label>
+            <p>{{ complaint.priority }}</p>
+        </div>
+
+        <div class="detail-item">
+            <label>Submitted On</label>
+            <p>{{ complaint.created_at }}</p>
+        </div>
+
+        <div class="detail-item">
+            <label>Current Status</label>
+            <p>{{ complaint.status }}</p>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <div class="complaint-description">
+        <h3>Complaint Description</h3>
+        <p>{{ complaint.description }}</p>
+    </div>
+
+    <hr>
+
+    <div class="admin-remark">
+        <h3>Administration Remarks</h3>
+
+        {% if complaint.admin_remark %}
+            <p>{{ complaint.admin_remark }}</p>
+        {% else %}
+            <p>No administration remarks have been added yet.</p>
+        {% endif %}
+    </div>
+
+</div>
+
+<div class="recent-complaints">
+
+    <h2>Status History</h2>
+    <p>Follow the updates made to your complaint.</p>
+
+    {% if history %}
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Previous Status</th>
+                    <th>New Status</th>
+                    <th>Remark</th>
+                    <th>Updated By</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in history %}
+                <tr>
+                    <td>{{ item.old_status or 'New Complaint' }}</td>
+
+                    <td>
+                        <span class="status-badge
+                            {% if item.new_status == 'Pending' %}status-pending
+                            {% elif item.new_status == 'In Progress' %}status-progress
+                            {% elif item.new_status == 'Resolved' %}status-resolved
+                            {% elif item.new_status == 'Rejected' %}status-rejected
+                            {% endif %}">
+                            {{ item.new_status }}
+                        </span>
+                    </td>
+
+                    <td>{{ item.remark or '-' }}</td>
+
+                    <td>{{ item.changed_by_name or 'System' }}</td>
+
+                    <td>{{ item.changed_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <p>No status updates available yet.</p>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

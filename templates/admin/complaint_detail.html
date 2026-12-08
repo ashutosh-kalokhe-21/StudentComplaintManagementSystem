@@ -1,0 +1,151 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Complaint Details{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-header">
+    <div>
+        <h1>Complaint Details</h1>
+        <p>Review and manage complaint #{{ complaint.id }}.</p>
+    </div>
+
+    <a href="{{ url_for('admin_complaints') }}" class="btn btn-secondary">
+        Back to Complaints
+    </a>
+</div>
+
+<!-- Complaint Information -->
+
+<div class="form-container">
+
+    <div class="section-header">
+        <div>
+            <h2>{{ complaint.title }}</h2>
+            <p>Complaint ID: #{{ complaint.id }}</p>
+        </div>
+
+        <span class="status-badge
+            {% if complaint.status == 'Pending' %}status-pending
+            {% elif complaint.status == 'In Progress' %}status-progress
+            {% elif complaint.status == 'Resolved' %}status-resolved
+            {% elif complaint.status == 'Rejected' %}status-rejected
+            {% endif %}">
+            {{ complaint.status }}
+        </span>
+    </div>
+
+    <hr>
+
+    <h3>Student Information</h3>
+
+    <div class="details-grid">
+
+        <div class="detail-item">
+            <label>Student Name</label>
+            <p>{{ complaint.student_name }}</p>
+        </div>
+
+        <div class="detail-item">
+            <label>Email Address</label>
+            <p>{{ complaint.student_email }}</p>
+        </div>
+
+        <div class="detail-item">
+            <label>Category</label>
+            <p>{{ complaint.category }}</p>
+        </div>
+
+        <div class="detail-item">
+            <label>Priority</label>
+            <p>
+                <span class="priority-badge priority-{{ complaint.priority|lower }}">
+                    {{ complaint.priority }}
+                </span>
+            </p>
+        </div>
+
+        <div class="detail-item">
+            <label>Submitted On</label>
+            <p>{{ complaint.created_at }}</p>
+        </div>
+
+        <div class="detail-item">
+            <label>Current Status</label>
+            <p>{{ complaint.status }}</p>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <div class="complaint-description">
+        <h3>Complaint Description</h3>
+        <p>{{ complaint.description }}</p>
+    </div>
+
+    <hr>
+
+    <!-- Update Complaint -->
+
+    <div class="section-header">
+        <div>
+            <h2>Update Complaint</h2>
+            <p>Change the complaint status and provide remarks for the student.</p>
+        </div>
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('admin_complaint_detail', complaint_id=complaint.id) }}">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="status">Update Complaint Status</label>
+
+            <select name="status" id="status" required>
+
+                <option value="Pending"
+                    {% if complaint.status == 'Pending' %}selected{% endif %}>
+                    Pending
+                </option>
+
+                <option value="In Progress"
+                    {% if complaint.status == 'In Progress' %}selected{% endif %}>
+                    In Progress
+                </option>
+
+                <option value="Resolved"
+                    {% if complaint.status == 'Resolved' %}selected{% endif %}>
+                    Resolved
+                </option>
+
+                <option value="Rejected"
+                    {% if complaint.status == 'Rejected' %}selected{% endif %}>
+                    Rejected
+                </option>
+
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="remark">Administration Remark</label>
+
+            <textarea
+                name="remark"
+                id="remark"
+                rows="5"
+                placeholder="Write an update or explanation for the student..."
+            >{{ complaint.admin_remark or '' }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Save Complaint Update
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}
